@@ -5,6 +5,8 @@ import { User } from './entities/user.entity';
 import { Project } from './entities/project.entity';
 import { Task } from './entities/task.entity';
 import { Comment } from './entities/comment.entity';
+import { TasksModule } from './tasks/tasks.module';
+import { ProjectsModule } from './projects/projects.module';
 
 @Module({
   imports: [
@@ -27,6 +29,9 @@ import { Comment } from './entities/comment.entity';
         logging: ['info', 'error', 'warn'],
       }),
     }),
+
+    TasksModule,
+    ProjectsModule,
   ],
 })
 export class AppModule {}
