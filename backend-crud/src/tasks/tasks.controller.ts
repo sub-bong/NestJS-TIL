@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { Task } from 'src/entities/task.entity';
+import { FindTasksDto } from './dto/find-tasks.dto';
 
 /**
  * @description 컨트롤러는 HTTP <-> Service 어댑터
@@ -18,5 +19,10 @@ export class TasksController {
   @Get(':id')
   public async findOne(@Param('id') id: string): Promise<Task> {
     return await this.taskService.findOne(id);
+  }
+
+  @Get()
+  public async findByProject(@Query() dto: FindTasksDto): Promise<Task[]> {
+    return await this.taskService.findByProject(dto);
   }
 }

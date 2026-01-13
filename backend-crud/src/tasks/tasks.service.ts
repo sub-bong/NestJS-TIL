@@ -1,8 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from 'src/entities/task.entity';
 import { Repository } from 'typeorm';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { FindTasksDto } from './dto/find-tasks.dto';
 
 /**
  * @description 서비스 계층: 1. 비즈니스 규칙을 실행 2. 도메인 상태를 변경하거나 조회 3. 도메인 규칙 위반을 판단
@@ -38,5 +43,31 @@ export class TasksService {
     }
 
     return task;
+  }
+  // 쿼리 파라미터를 통해 페이지네이션과 필터 구현
+  public async findByProject(dto: FindTasksDto): Promise<Task[]> {
+    const page = dto.page ?? 1;
+    const limit = dto.limit ?? 1;
+    const offset = (page - 1) * limit;
+
+    if (!dto.projectId) {
+      throw new BadRequestException('projectId는 필수 입력 사항입니다.');
+    }
+
+    // 페이지네이션
+    const query = this.taskRepository
+      .createQueryBuilder('task')
+      .where('task.projectId = :projectId', { projectId: dto.projectId })
+      .skip(offset)
+      .take(limit);
+
+    // 필터
+    if (dto.status) {
+      query.andWhere('task.status = :status', { status: dto.status });
+    }
+
+    query.orderBy('task.createdAt', 'DESC');
+
+    return await query.getMany();
   }
 }
